@@ -35,8 +35,8 @@ logs/
 temp/
 tmp/
 
-# Data files
-data/
+# Data files (root-level only; do not ignore the src/data/ source module)
+/data/
 *.npz
 *.npy
 *.csv

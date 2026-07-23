@@ -172,8 +172,8 @@ impl ArbitrageStrategy {
     
     /// Update market data with mock data for testing
     async fn update_market_data(&self) -> Result<()> {
-        let market_data = self.market_data.write().await;
-        
+        let mut market_data = self.market_data.write().await;
+
         // Create mock orderbooks with slight price differences for arbitrage opportunities
         let base_price = 50000.0 + (rand::random::<f64>() - 0.5) * 1000.0; // BTC price around $50k
         
@@ -183,10 +183,12 @@ impl ArbitrageStrategy {
         binance_book.update_ask(base_price + 5.0, 1.0); // Lower ask for buying
         binance_book.set_timestamp(chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0));
         
-        // Bybit orderbook (slightly higher bid)
+        // Bybit orderbook (higher bid to create a spread above the min threshold).
+        // At base ~50000, a 35-point gap yields ~7 bps, clearing the 5 bps
+        // threshold used in tests.
         let mut bybit_book = OrderBook::new("BTCUSDT".to_string(), Exchange::Bybit);
-        bybit_book.update_bid(base_price + 15.0, 1.0); // Higher bid for selling
-        bybit_book.update_ask(base_price + 25.0, 1.0);
+        bybit_book.update_bid(base_price + 40.0, 1.0); // Higher bid for selling
+        bybit_book.update_ask(base_price + 50.0, 1.0);
         bybit_book.set_timestamp(chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0));
         
         // Update market data (simulate the process_update method)
